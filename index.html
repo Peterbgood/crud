@@ -1,43 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🇹🇭 Trip Dashboard</title>
-    <style>
-        :root { --thai-red: #d32f2f; --thai-blue: #1976d2; --thai-gold: #fbc02d; }
-        body { font-family: -apple-system, sans-serif; background: #f0f2f5; margin: 0; padding: 0; padding-bottom: 100px; }
-        
-        /* Dashboard Top Bar */
-        .dashboard-header { background: #1a1a1a; color: white; padding: 15px; position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-around; font-size: 11px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-        .location-box b { display: block; font-size: 13px; color: var(--thai-gold); margin-bottom: 2px; }
-        .weather-info { opacity: 0.9; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇹🇭 Thailand Trip</title>
 
-        .container { max-width: 500px; margin: auto; padding: 15px; }
-        
-        /* Itinerary Cards */
-        .day-card { background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden; border: 1px solid #ddd; }
-        .day-header { background: var(--thai-red); color: white; padding: 12px 15px; font-size: 1.1rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-        .day-content { padding: 15px; }
-        .bullet-list { margin: 0; padding-left: 20px; color: #333; line-height: 1.6; }
-        .cost-tag { margin-top: 12px; font-weight: bold; color: #2e7d32; display: block; border-top: 1px solid #eee; padding-top: 8px; font-size: 0.9rem; }
+<style>
 
-        /* Floating Action Button (FAB) */
-       .fab {
+:root {
+  --thai-blue: #1e88e5;
+  --thai-blue-soft: #64b5f6;
+  --thai-sky: #e3f2fd;
+  --thai-sand: #fff8e1;
+  --thai-gold: #fbc02d;
+  --text-dark: #0f172a;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: linear-gradient(180deg,#e3f2fd,#f8fbff);
+  margin: 0;
+  padding-bottom: 110px;
+  color: var(--text-dark);
+}
+
+/* HEADER */
+.dashboard-header {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(10px);
+  padding: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.location-box b {
+  display: block;
+  color: var(--thai-blue);
+  font-size: 14px;
+}
+
+/* CONTAINER */
+.container {
+  max-width: 520px;
+  margin: auto;
+  padding: 18px 14px;
+}
+
+/* CARDS */
+.day-card {
+  background: white;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  border: 1px solid rgba(0,0,0,0.05);
+  transition: 0.2s ease;
+}
+
+.day-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+}
+
+.day-header {
+  background: linear-gradient(90deg,var(--thai-blue),var(--thai-blue-soft));
+  color: white;
+  padding: 12px 15px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.day-content {
+  padding: 15px;
+}
+
+.bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.7;
+}
+
+.cost-tag {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: bold;
+  color: #2e7d32;
+  font-size: 0.9rem;
+}
+
+/* BUTTONS */
+.small-btn {
+  background: rgba(255,255,255,0.25);
+  border: none;
+  color: white;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.small-btn:hover {
+  background: rgba(255,255,255,0.4);
+}
+
+/* FAB */
+.fab {
   position: fixed;
   bottom: 30px;
   right: 20px;
-  width: 60px;
-  height: 60px;
-  background: var(--thai-blue);
-  color: white;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  cursor: pointer;
-  z-index: 2000;
   border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg,#039be5,#4fc3f7);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  z-index: 2000;
 }
 
 .fab::before,
@@ -47,177 +132,230 @@
   background: white;
 }
 
-.fab::before {
-  width: 26px;
-  height: 3px;
+.fab::before { width: 26px; height: 3px; }
+.fab::after { width: 3px; height: 26px; }
+
+/* FORM */
+.form-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 2001;
+  align-items: flex-end;
 }
 
-.fab::after {
-  width: 3px;
-  height: 26px;
+.form-card {
+  background: white;
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  padding: 24px;
+  border-radius: 24px 24px 0 0;
+  animation: slideUp 0.3s ease;
 }
 
-        /* Floating Form Overlay */
-        .form-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2001; align-items: flex-end; }
-        .form-card { background: white; width: 100%; max-width: 500px; margin: auto; padding: 25px; border-radius: 20px 20px 0 0; box-sizing: border-box; animation: slideUp 0.3s ease-out; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        
-        input { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        .flex-row { display: flex; gap: 8px; }
-        #submitBtn { background: var(--thai-blue); color: white; width: 100%; padding: 15px; margin-top: 15px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; }
-        .close-btn { background: #eee; width: 100%; margin-top: 10px; padding: 10px; border: none; border-radius: 8px; color: #666; }
-        .small-btn { background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; }
-    </style>
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fbff;
+  font-size: 15px;
+}
+
+.flex-row { display: flex; gap: 8px; }
+
+#submitBtn {
+  background: linear-gradient(135deg,var(--thai-blue),var(--thai-blue-soft));
+  color: white;
+  width: 100%;
+  padding: 15px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close-btn {
+  background: #eef5ff;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+</style>
 </head>
+
 <body>
 
 <div class="dashboard-header">
-    <div class="location-box">
-        <b>Knoxville</b>
-        <span id="time-knox">--:--</span><br>
-        <span class="weather-info">☁️ 63°F</span>
-    </div>
-    <div class="location-box">
-        <b>Doha</b>
-        <span id="time-doha">--:--</span><br>
-        <span class="weather-info">☀️ 74°F</span>
-    </div>
-    <div class="location-box">
-        <b>Kata Beach</b>
-        <span id="time-kata">--:--</span><br>
-        <span class="weather-info">🏖️ 86°F</span>
-    </div>
+  <div class="location-box">
+    <b>Knoxville</b>
+    <span id="time-knox">--:--</span><br>
+    <span class="weather-info">☁️ 63°F</span>
+  </div>
+  <div class="location-box">
+    <b>Doha</b>
+    <span id="time-doha">--:--</span><br>
+    <span class="weather-info">☀️ 74°F</span>
+  </div>
+  <div class="location-box">
+    <b>Kata Beach</b>
+    <span id="time-kata">--:--</span><br>
+    <span class="weather-info">🏖️ 86°F</span>
+  </div>
 </div>
 
 <div class="container">
-    <div id="itineraryList"></div>
+  <div id="itineraryList"></div>
 </div>
 
-<button class="fab" onclick="toggleForm()">+</button>
+<button class="fab" onclick="toggleForm()"></button>
 
 <div id="formOverlay" class="form-overlay" onclick="if(event.target==this) toggleForm()">
-    <div class="form-card">
-        <h3 id="formTitle" style="margin-top:0">Add New Day</h3>
-        <input type="hidden" id="editId">
-        <input type="date" id="date">
-        <div class="flex-row">
-            <input type="text" id="b1" placeholder="Activity 1">
-            <input type="text" id="b2" placeholder="Activity 2">
-        </div>
-        <div class="flex-row">
-            <input type="text" id="b3" placeholder="Activity 3">
-            <input type="text" id="b4" placeholder="Activity 4">
-        </div>
-        <input type="text" id="b5" placeholder="Activity 5">
-        <input type="number" id="cost" placeholder="Total Cost (THB)">
-        <button id="submitBtn" onclick="saveData()">Save to Itinerary</button>
-        <button class="close-btn" onclick="toggleForm()">Close</button>
+  <div class="form-card">
+    <h3 id="formTitle">Add New Day</h3>
+    <input type="hidden" id="editId">
+    <input type="date" id="date">
+
+    <div class="flex-row">
+      <input type="text" id="b1" placeholder="Activity 1">
+      <input type="text" id="b2" placeholder="Activity 2">
     </div>
+
+    <div class="flex-row">
+      <input type="text" id="b3" placeholder="Activity 3">
+      <input type="text" id="b4" placeholder="Activity 4">
+    </div>
+
+    <input type="text" id="b5" placeholder="Activity 5">
+    <input type="number" id="cost" placeholder="Total Cost (THB)">
+
+    <button id="submitBtn" onclick="saveData()">Save to Itinerary</button>
+    <button class="close-btn" onclick="toggleForm()">Close</button>
+  </div>
 </div>
 
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwhvRdNwzTpl_hSKDWn0AV3xEZ37SohR3T5Ng3FKa9yzlAJp7f1duSO7A-gT3D70A_/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwhvRdNwzTpl_hSKDWn0AV3xEZ37SohR3T5Ng3FKa9yzlAJp7f1duSO7A-gT3D70A_/exec";
 
-    // 1. WORLD CLOCK (12-hour format)
-    function updateClocks() {
-        const options = { hour: 'numeric', minute: '2-digit', hour12: true };
-        document.getElementById('time-knox').innerText = new Date().toLocaleString('en-US', { ...options, timeZone: 'America/New_York' });
-        document.getElementById('time-doha').innerText = new Date().toLocaleString('en-US', { ...options, timeZone: 'Asia/Qatar' });
-        document.getElementById('time-kata').innerText = new Date().toLocaleString('en-US', { ...options, timeZone: 'Asia/Bangkok' });
-    }
-    setInterval(updateClocks, 1000);
-    updateClocks();
+/* CLOCKS */
+function updateClocks() {
+  const opt = { hour:'numeric', minute:'2-digit', hour12:true };
+  time("time-knox","America/New_York",opt);
+  time("time-doha","Asia/Qatar",opt);
+  time("time-kata","Asia/Bangkok",opt);
+}
+function time(id,zone,opt){
+  document.getElementById(id).innerText =
+  new Date().toLocaleString('en-US',{...opt,timeZone:zone});
+}
+setInterval(updateClocks,1000);
+updateClocks();
 
-    // 2. UI TOGGLES
-    function toggleForm() {
-        const overlay = document.getElementById('formOverlay');
-        overlay.style.display = (overlay.style.display === 'flex') ? 'none' : 'flex';
-        if (overlay.style.display === 'none') resetForm();
-    }
+/* UI */
+function toggleForm() {
+  const o = document.getElementById('formOverlay');
+  o.style.display = o.style.display==='flex' ? 'none':'flex';
+  if(o.style.display==='none') resetForm();
+}
 
-    // 3. LOAD DATA
-    async function loadData() {
-        const res = await fetch(SCRIPT_URL);
-        const data = await res.json();
-        let html = "";
-        const sorted = data.slice(1).sort((a, b) => new Date(a[1]) - new Date(b[1]));
+/* LOAD */
+async function loadData(){
+  const res = await fetch(SCRIPT_URL);
+  const data = await res.json();
+  let html="";
 
-        sorted.forEach(row => {
-            const dateObj = new Date(row[1]);
-            const dateDisplay = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-            
-            let bullets = "";
-            for (let i = 2; i <= 6; i++) {
-                if (row[i] && row[i].trim() !== "") bullets += `<li>${row[i]}</li>`;
-            }
+  const sorted = data.slice(1).sort((a,b)=>new Date(a[1])-new Date(b[1]));
 
-            html += `
-            <div class="day-card">
-                <div class="day-header">
-                    <span>${dateDisplay}</span>
-                    <div>
-                        <button class="small-btn" onclick="setEdit('${row[0]}','${row[1]}','${row[2]}','${row[3]}','${row[4]}','${row[5]}','${row[6]}','${row[7]}')">Edit</button>
-                        <button class="small-btn" onclick="deleteData('${row[0]}')">🗑</button>
-                    </div>
-                </div>
-                <div class="day-content">
-                    <ul class="bullet-list">${bullets}</ul>
-                    ${row[7] ? `<span class="cost-tag">💰 Total: ฿${parseFloat(row[7]).toLocaleString()}</span>` : ''}
-                </div>
-            </div>`;
-        });
-        document.getElementById('itineraryList').innerHTML = html || "<p style='text-align:center'>No plans yet.</p>";
+  sorted.forEach(row=>{
+    const dateObj = new Date(row[1]);
+    const dateDisplay = dateObj.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+    let bullets="";
+    for(let i=2;i<=6;i++){
+      if(row[i] && row[i].trim()!=="") bullets+=`<li>${row[i]}</li>`;
     }
 
-    // 4. CRUD OPERATIONS
-    async function saveData() {
-        const id = document.getElementById('editId').value;
-        const payload = {
-            action: id ? 'update' : 'create',
-            id,
-            date: document.getElementById('date').value,
-            b1: document.getElementById('b1').value,
-            b2: document.getElementById('b2').value,
-            b3: document.getElementById('b3').value,
-            b4: document.getElementById('b4').value,
-            b5: document.getElementById('b5').value,
-            cost: document.getElementById('cost').value
-        };
+    html+=`
+    <div class="day-card">
+      <div class="day-header">
+        <span>${dateDisplay}</span>
+        <div>
+          <button class="small-btn" onclick="setEdit('${row[0]}','${row[1]}','${row[2]}','${row[3]}','${row[4]}','${row[5]}','${row[6]}','${row[7]}')">Edit</button>
+          <button class="small-btn" onclick="deleteData('${row[0]}')">🗑</button>
+        </div>
+      </div>
+      <div class="day-content">
+        <ul class="bullet-list">${bullets}</ul>
+        ${row[7]?`<span class="cost-tag">💰 ฿${parseFloat(row[7]).toLocaleString()}</span>`:''}
+      </div>
+    </div>`;
+  });
 
-        if (!payload.date) return alert("Select a date!");
+  document.getElementById('itineraryList').innerHTML =
+    html || "<div class='empty'>No plans yet ✈️</div>";
+}
 
-        toggleForm(); // Close early for immediate feel
-        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-        setTimeout(loadData, 1200);
-    }
+/* CRUD */
+async function saveData(){
+  const id=document.getElementById('editId').value;
 
-    async function deleteData(id) {
-        if (!confirm("Delete this day?")) return;
-        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'delete', id }) });
-        setTimeout(loadData, 1200);
-    }
+  const payload={
+    action:id?'update':'create',
+    id,
+    date:date.value,
+    b1:b1.value,
+    b2:b2.value,
+    b3:b3.value,
+    b4:b4.value,
+    b5:b5.value,
+    cost:cost.value
+  };
 
-    // 5. EDIT HELPERS
-    function setEdit(id, date, b1, b2, b3, b4, b5, cost) {
-        document.getElementById('editId').value = id;
-        document.getElementById('date').value = new Date(date).toISOString().split('T')[0];
-        document.getElementById('b1').value = b1;
-        document.getElementById('b2').value = b2;
-        document.getElementById('b3').value = b3;
-        document.getElementById('b4').value = b4;
-        document.getElementById('b5').value = b5;
-        document.getElementById('cost').value = cost;
-        document.getElementById('formTitle').innerText = "Edit Entry";
-        toggleForm();
-    }
+  if(!payload.date) return alert("Select a date!");
 
-    function resetForm() {
-        document.getElementById('editId').value = "";
-        document.getElementById('formTitle').innerText = "Add New Day";
-        ['date','b1','b2','b3','b4','b5','cost'].forEach(f => document.getElementById(f).value = "");
-    }
+  toggleForm();
+  await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(payload)});
+  setTimeout(loadData,1200);
+}
 
-    loadData();
+async function deleteData(id){
+  if(!confirm("Delete this day?")) return;
+  await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'delete',id})});
+  setTimeout(loadData,1200);
+}
+
+/* EDIT */
+function setEdit(id,dateVal,b1v,b2v,b3v,b4v,b5v,costVal){
+  editId.value=id;
+  date.value=new Date(dateVal).toISOString().split('T')[0];
+  b1.value=b1v; b2.value=b2v; b3.value=b3v;
+  b4.value=b4v; b5.value=b5v;
+  cost.value=costVal;
+  formTitle.innerText="Edit Entry";
+  toggleForm();
+}
+
+function resetForm(){
+  editId.value="";
+  formTitle.innerText="Add New Day";
+  ['date','b1','b2','b3','b4','b5','cost'].forEach(f=>document.getElementById(f).value="");
+}
+
+loadData();
 </script>
 </body>
 </html>
