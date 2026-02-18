@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Google Sheets CRUD</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 500px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        .card { border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { cursor: pointer; padding: 8px 16px; border-radius: 4px; border: none; font-weight: bold; }
+        #submitBtn { background: #007bff; color: white; width: 100%; margin-top: 10px; }
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .btn-group button { margin-left: 5px; font-size: 12px; }
+        .del-btn { background: #ff4d4d; color: white; }
+        .edit-btn { background: #e0e0e0; }
+        #loading { color: #666; font-style: italic; font-size: 14px; text-align: center; height: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Database Manager</h2>
+    <div id="loading">Ready</div>
+    
+    <input type="hidden" id="editId">
+    <input type="text" id="name" placeholder="Name">
+    <input type="email" id="email" placeholder="Email">
+    <button id="submitBtn" onclick="saveData()">Add Entry</button>
+
+    <div id="list" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+    // 1. YOUR CONFIGURATION
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaIGAfyzmjXHsisEUhKp0ANSY6I7ZuQVm85iuLvTpf54ICI4dv8-DBBXYczyH1F8wj/exec";
+
+    // 2. READ (Fetch data immediately on load)
+    async function loadData() {
+        showStatus("Fetching data...");
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const data = await response.json();
+            let html = "";
+            // Slice(1) skips the header row
+            data.slice(1).forEach(row => {
+                html += `
+                <div class="row">
+                    <div><strong>${row[1]}</strong><br><small>${row[2]}</small></div>
+                    <div class="btn-group">
+                        <button class="edit-btn" onclick="setEdit('${row[0]}','${row[1]}','${row[2]}')">Edit</button>
+                        <button class="del-btn" onclick="deleteData('${row[0]}')">Delete</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('list').innerHTML = html || "No data found.";
+            showStatus("Ready");
+        } catch (e) { showStatus("Error loading data"); }
+    }
+
+    // 3. CREATE & UPDATE
+    async function saveData() {
+        const id = document.getElementById('editId').value;
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const action = id ? 'update' : 'create';
+
+        if (!name || !email) return alert("Fill all fields");
+
+        showStatus("Saving...");
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // Essential for Google Apps Script POST
+            body: JSON.stringify({ action, id, name, email })
+        });
+
+        // Small timeout to give Google Sheets a heartbeat to update
+        setTimeout(() => {
+            resetForm();
+            loadData();
+        }, 800);
+    }
+
+    // 4. DELETE
+    async function deleteData(id) {
+        if (!confirm("Delete this entry?")) return;
+        showStatus("Deleting...");
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({ action: 'delete', id })
+        });
+        setTimeout(loadData, 800);
+    }
+
+    // UTILS
+    function setEdit(id, name, email) {
+        document.getElementById('editId').value = id;
+        document.getElementById('name').value = name;
+        document.getElementById('email').value = email;
+        document.getElementById('submitBtn').innerText = "Update Entry";
+    }
+
+    function resetForm() {
+        document.getElementById('editId').value = "";
+        document.getElementById('name').value = "";
+        document.getElementById('email').value = "";
+        document.getElementById('submitBtn').innerText = "Add Entry";
+    }
+
+    function showStatus(msg) { document.getElementById('loading').innerText = msg; }
+
+    // Initial load
+    loadData();
+</script>
+
+</body>
+</html>
