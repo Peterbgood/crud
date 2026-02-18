@@ -115,14 +115,17 @@ body {
   position: fixed;
   bottom: 30px;
   right: 20px;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
+  background: var(--thai-blue);
+  color: white;
   border-radius: 50%;
-  border: none;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
   cursor: pointer;
-  background: linear-gradient(135deg,#039be5,#4fc3f7);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
   z-index: 2000;
+  border: none;
 }
 
 .fab::before,
@@ -132,8 +135,16 @@ body {
   background: white;
 }
 
-.fab::before { width: 26px; height: 3px; }
-.fab::after { width: 3px; height: 26px; }
+.fab::before {
+  width: 26px;
+  height: 3px;
+}
+
+.fab::after {
+  width: 3px;
+  height: 26px;
+}
+
 
 /* FORM */
 .form-overlay {
