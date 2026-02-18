@@ -2,114 +2,169 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Google Sheets CRUD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇹🇭 My Thailand Trip</title>
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 500px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-        .card { border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        button { cursor: pointer; padding: 8px 16px; border-radius: 4px; border: none; font-weight: bold; }
-        #submitBtn { background: #007bff; color: white; width: 100%; margin-top: 10px; }
-        .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
-        .btn-group button { margin-left: 5px; font-size: 12px; }
-        .del-btn { background: #ff4d4d; color: white; }
-        .edit-btn { background: #e0e0e0; }
-        #loading { color: #666; font-style: italic; font-size: 14px; text-align: center; height: 20px; }
+        :root { --thai-red: #d32f2f; --thai-blue: #1976d2; --thai-gold: #fbc02d; --bg: #f4f7f6; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); margin: 0; padding: 15px; color: #333; }
+        .container { max-width: 500px; margin: auto; }
+        
+        /* Form Styling */
+        .card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 20px; border-top: 6px solid var(--thai-red); }
+        h2 { margin: 0 0 10px 0; color: var(--thai-red); text-align: center; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: #fafafa; }
+        label { font-size: 12px; font-weight: bold; color: #666; margin-left: 5px; }
+        
+        button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; transition: transform 0.1s; }
+        button:active { transform: scale(0.98); }
+        #submitBtn { background: var(--thai-red); color: white; margin-top: 10px; box-shadow: 0 4px 10px rgba(211, 47, 47, 0.3); }
+        
+        /* Status & Budget */
+        #status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 14px; padding: 0 10px; }
+        #loading { color: #888; font-style: italic; }
+        .budget-chip { background: #e8f5e9; color: #2e7d32; padding: 5px 12px; border-radius: 20px; font-weight: bold; }
+
+        /* List Items */
+        .trip-item { background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 5px solid var(--thai-blue); }
+        .trip-date { font-size: 12px; color: #d32f2f; font-weight: bold; text-transform: uppercase; }
+        .trip-city { color: #666; font-size: 13px; margin: 2px 0; }
+        .trip-activity { font-size: 18px; font-weight: bold; margin: 4px 0; color: #1a1a1a; }
+        .trip-address { font-size: 13px; color: #1976d2; background: #e3f2fd; padding: 8px; border-radius: 6px; display: block; margin: 8px 0; word-break: break-word; }
+        .trip-cost { font-size: 15px; font-weight: bold; color: #2e7d32; display: flex; align-items: center; }
+        
+        .actions { display: flex; gap: 8px; margin-top: 12px; }
+        .edit-btn { background: #f0f0f0; color: #444; flex: 1; padding: 8px; font-size: 13px; }
+        .del-btn { background: #fff5f5; color: #d32f2f; flex: 1; padding: 8px; font-size: 13px; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Database Manager</h2>
-    <div id="loading">Ready</div>
-    
-    <input type="hidden" id="editId">
-    <input type="text" id="name" placeholder="Name">
-    <input type="email" id="email" placeholder="Email">
-    <button id="submitBtn" onclick="saveData()">Add Entry</button>
+<div class="container">
+    <div class="card">
+        <h2>🇹🇭 Thailand Trip</h2>
+        <div id="status-bar">
+            <span id="loading">Initial sync...</span>
+            <span class="budget-chip">Total: ฿<span id="totalCost">0</span></span>
+        </div>
+        
+        <input type="hidden" id="editId">
+        <label>When?</label>
+        <input type="datetime-local" id="date">
+        <input type="text" id="city" placeholder="City (e.g., Bangkok)">
+        <input type="text" id="activity" placeholder="Activity (e.g., Grand Palace)">
+        <input type="text" id="thaiAddress" placeholder="Address in Thai Script">
+        <input type="number" id="cost" placeholder="Cost in THB (฿)">
+        
+        <button id="submitBtn" onclick="saveData()">Add to Itinerary</button>
+        <button id="cancelBtn" onclick="resetForm()" style="display:none; background:none; color:#999; margin-top:5px; font-size:14px;">Cancel Edit</button>
+    </div>
 
-    <div id="list" style="margin-top: 20px;"></div>
+    <div id="itineraryList"></div>
 </div>
 
 <script>
-    // 1. YOUR CONFIGURATION
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaIGAfyzmjXHsisEUhKp0ANSY6I7ZuQVm85iuLvTpf54ICI4dv8-DBBXYczyH1F8wj/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwhvRdNwzTpl_hSKDWn0AV3xEZ37SohR3T5Ng3FKa9yzlAJp7f1duSO7A-gT3D70A_/exec";
 
-    // 2. READ (Fetch data immediately on load)
+    // READ & RENDER
     async function loadData() {
-        showStatus("Fetching data...");
+        showStatus("Syncing...");
         try {
-            const response = await fetch(SCRIPT_URL);
-            const data = await response.json();
+            const res = await fetch(SCRIPT_URL);
+            const data = await res.json();
             let html = "";
-            // Slice(1) skips the header row
-            data.slice(1).forEach(row => {
+            let total = 0;
+
+            // Sort by Date (Column Index 1)
+            const sorted = data.slice(1).sort((a, b) => new Date(a[1]) - new Date(b[1]));
+            
+            sorted.forEach(row => {
+                const rowCost = parseFloat(row[5]) || 0;
+                total += rowCost;
+                
+                const dateObj = new Date(row[1]);
+                const dateStr = isNaN(dateObj) ? "No Date" : dateObj.toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'});
+
                 html += `
-                <div class="row">
-                    <div><strong>${row[1]}</strong><br><small>${row[2]}</small></div>
-                    <div class="btn-group">
-                        <button class="edit-btn" onclick="setEdit('${row[0]}','${row[1]}','${row[2]}')">Edit</button>
+                <div class="trip-item">
+                    <div class="trip-date">📅 ${dateStr}</div>
+                    <div class="trip-city">📍 ${row[2]}</div>
+                    <div class="trip-activity">${row[3]}</div>
+                    ${row[4] ? `<span class="trip-address" onclick="copyText('${row[4]}')">🇹🇭 ${row[4]}</span>` : ''}
+                    <div class="trip-cost">฿${rowCost.toLocaleString()}</div>
+                    <div class="actions">
+                        <button class="edit-btn" onclick="setEdit('${row[0]}','${row[1]}','${row[2]}','${row[3]}','${row[4]}','${row[5]}')">Edit</button>
                         <button class="del-btn" onclick="deleteData('${row[0]}')">Delete</button>
                     </div>
                 </div>`;
             });
-            document.getElementById('list').innerHTML = html || "No data found.";
-            showStatus("Ready");
-        } catch (e) { showStatus("Error loading data"); }
+            
+            document.getElementById('itineraryList').innerHTML = html || "<p style='text-align:center; color:#999;'>No plans yet! Start adding above.</p>";
+            document.getElementById('totalCost').innerText = total.toLocaleString();
+            showStatus("Up to date");
+        } catch (e) { showStatus("Offline / Error"); }
     }
 
-    // 3. CREATE & UPDATE
+    // CREATE & UPDATE
     async function saveData() {
         const id = document.getElementById('editId').value;
-        const name = document.getElementById('name').value;
-        const email = document.getElementById('email').value;
-        const action = id ? 'update' : 'create';
+        const payload = {
+            action: id ? 'update' : 'create',
+            id: id,
+            date: document.getElementById('date').value,
+            city: document.getElementById('city').value,
+            activity: document.getElementById('activity').value,
+            thaiAddress: document.getElementById('thaiAddress').value,
+            cost: document.getElementById('cost').value
+        };
 
-        if (!name || !email) return alert("Fill all fields");
+        if (!payload.date || !payload.activity) return alert("Date and Activity are required!");
 
         showStatus("Saving...");
-        await fetch(SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors', // Essential for Google Apps Script POST
-            body: JSON.stringify({ action, id, name, email })
-        });
+        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
 
-        // Small timeout to give Google Sheets a heartbeat to update
-        setTimeout(() => {
-            resetForm();
-            loadData();
-        }, 800);
+        setTimeout(() => { resetForm(); loadData(); }, 1200);
     }
 
-    // 4. DELETE
+    // DELETE
     async function deleteData(id) {
-        if (!confirm("Delete this entry?")) return;
+        if (!confirm("Remove this activity?")) return;
         showStatus("Deleting...");
-        await fetch(SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: JSON.stringify({ action: 'delete', id })
-        });
-        setTimeout(loadData, 800);
+        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'delete', id }) });
+        setTimeout(loadData, 1200);
     }
 
-    // UTILS
-    function setEdit(id, name, email) {
+    // FORM UTILS
+    function setEdit(id, date, city, activity, addr, cost) {
         document.getElementById('editId').value = id;
-        document.getElementById('name').value = name;
-        document.getElementById('email').value = email;
+        document.getElementById('date').value = date;
+        document.getElementById('city').value = city;
+        document.getElementById('activity').value = activity;
+        document.getElementById('thaiAddress').value = addr;
+        document.getElementById('cost').value = cost;
         document.getElementById('submitBtn').innerText = "Update Entry";
+        document.getElementById('cancelBtn').style.display = "block";
+        window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
     function resetForm() {
         document.getElementById('editId').value = "";
-        document.getElementById('name').value = "";
-        document.getElementById('email').value = "";
-        document.getElementById('submitBtn').innerText = "Add Entry";
+        document.getElementById('date').value = "";
+        document.getElementById('city').value = "";
+        document.getElementById('activity').value = "";
+        document.getElementById('thaiAddress').value = "";
+        document.getElementById('cost').value = "";
+        document.getElementById('submitBtn').innerText = "Add to Itinerary";
+        document.getElementById('cancelBtn').style.display = "none";
     }
 
     function showStatus(msg) { document.getElementById('loading').innerText = msg; }
+    
+    function copyText(text) {
+        navigator.clipboard.writeText(text);
+        alert("Thai address copied for driver!");
+    }
 
-    // Initial load
+    // Initialize
     loadData();
 </script>
 
